@@ -1,0 +1,51 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-10T18:18:14.858940+00:00",
+  "release": "v0.1.0",
+  "repository": "releaseproof",
+  "git": {
+    "commit": "0be1dcbba16a599a383113936d53d526e91b5e4e",
+    "short_commit": "0be1dcb",
+    "branch": "main",
+    "tag": null,
+    "author": "brijeshd16 <brijeshd16@gmail.com>",
+    "commit_date": "2026-12-10T18:14:52+00:00",
+    "since_ref": null,
+    "changes": []
+  },
+  "artifacts": [
+    {
+      "path": "pyproject.toml",
+      "bytes": 1029,
+      "sha256": "25fb8aa396159f4692ca02b97d6035d1ca4bd68fa59e494a3d2ff392a864716b"
+    }
+  ],
+  "checks": {
+    "figcheck": {
+      "ok": true,
+      "finding_count": 0,
+      "findings": []
+    },
+    "pkgqual": {
+      "assessments": [
+        {
+          "name": "figcheck",
+          "version": "0.1.0",
+          "risk": "low"
+        }
+      ]
+    }
+  },
+  "framework": "eu-ai-act",
+  "controls": [
+    "Annex IV technical documentation: commit, prompts, and config hashes",
+    "Risk management & accuracy check (figcheck / evals attached)",
+    "Third-party component & CVE review (pkgqual attached)",
+    "Human oversight sign-off recorded"
+  ],
+  "signoff": {
+    "approver": "qa-lead@example.com",
+    "status": "approved"
+  },
+  "pack_sha256": "ef63f3fa296a2815ca64549e02d19bb54fd5b3f3f8184c6af7f378c2b167e7cc"
+}
