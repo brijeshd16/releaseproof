@@ -1,0 +1,38 @@
+name: "releaseproof Evidence Pack"
+description: "Generate a signable JSON, Markdown, and HTML compliance evidence pack for AI and data releases."
+inputs:
+  release:
+    description: "Release name or tag"
+    required: false
+  since:
+    description: "Base git ref for changelog"
+    required: false
+  figcheck-report:
+    description: "Path to figcheck JSON report"
+    required: false
+  pkgqual-report:
+    description: "Path to pkgqual JSON report"
+    required: false
+  approver:
+    description: "Optional approver name or email"
+    required: false
+  out:
+    description: "Output directory"
+    required: false
+    default: "release-pack"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: |
+        pip install --no-cache-dir "${{ github.action_path }}"
+        ARGS=(collect --out "${{ inputs.out }}")
+        [ -n "${{ inputs.release }}" ] && ARGS+=(--release "${{ inputs.release }}")
+        [ -n "${{ inputs.since }}" ] && ARGS+=(--since "${{ inputs.since }}")
+        [ -n "${{ inputs.figcheck-report }}" ] && ARGS+=(--figcheck "${{ inputs.figcheck-report }}")
+        [ -n "${{ inputs.pkgqual-report }}" ] && ARGS+=(--pkgqual "${{ inputs.pkgqual-report }}")
+        [ -n "${{ inputs.approver }}" ] && ARGS+=(--approver "${{ inputs.approver }}")
+        releaseproof "${ARGS[@]}"

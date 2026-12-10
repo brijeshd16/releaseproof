@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "releaseproof"
+version = "0.1.0"
+description = "Generate signable compliance and audit evidence packs for AI and data releases."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Brijesh Dubey", email = "me@brijeshd16.com" }]
+keywords = ["ai", "compliance", "gxp", "eu-ai-act", "audit", "mlops", "ci"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+
+[project.scripts]
+releaseproof = "releaseproof.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/brijeshd16/releaseproof"
+Repository = "https://github.com/brijeshd16/releaseproof"
+
+[tool.setuptools.packages.find]
+where = ["src"]
