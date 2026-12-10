@@ -51,7 +51,31 @@ def render_markdown(pack: dict[str, Any]) -> str:
         if "pkgqual" in checks:
             lines.append("- **pkgqual:** Attached")
     lines.append("")
+    lines.append(f"## Compliance Controls ({pack.get('framework', 'general')})")
+    lines.append("")
+    for ctrl in pack.get("controls", []):
+        lines.append(f"- [x] {ctrl}")
+    lines.append("")
     return "\n".join(lines)
+
+
+def render_pr_comment(pack: dict[str, Any]) -> str:
+    """Render a compact summary suitable for a GitHub PR comment."""
+    checks = pack["checks"]
+    fc_status = "not attached"
+    if "figcheck" in checks:
+        fc = checks["figcheck"]
+        fc_status = "PASS" if fc["ok"] else f"FAIL ({fc['finding_count']} findings)"
+    pkg_status = "attached" if "pkgqual" in checks else "not attached"
+    return (
+        f"### Release Evidence Pack: `{pack['release']}`\n\n"
+        f"- **Framework:** `{pack.get('framework', 'general')}`\n"
+        f"- **Tracked artifacts:** {len(pack['artifacts'])}\n"
+        f"- **figcheck:** {fc_status}\n"
+        f"- **pkgqual:** {pkg_status}\n"
+        f"- **Sign-off:** {pack['signoff']['approver']} ({pack['signoff']['status']})\n"
+        f"- **Pack SHA-256:** `{pack['pack_sha256'][:16]}...`\n"
+    )
 
 
 def render_html(pack: dict[str, Any]) -> str:
@@ -75,6 +99,7 @@ def render_html(pack: dict[str, Any]) -> str:
     if not check_items:
         check_items.append("<li>No external check reports attached.</li>")
 
+    controls_html = "".join(f"<li>&#9745; {esc(c)}</li>" for c in pack.get("controls", []))
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -107,6 +132,8 @@ def render_html(pack: dict[str, Any]) -> str:
 </table>
 <h2>Automated Checks</h2>
 <ul>{"".join(check_items)}</ul>
+<h2>Compliance Controls ({esc(str(pack.get("framework", "general")))})</h2>
+<ul>{controls_html}</ul>
 </body>
 </html>
 """

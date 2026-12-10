@@ -35,11 +35,13 @@ class TestReleaseProof(unittest.TestCase):
             root = Path(tmp)
             (root / "requirements.txt").write_text("fastapi==0.115.0\n", encoding="utf-8")
             out = root / "out"
-            rc = main(["collect", "--repo", str(root), "--release", "v0.2.0", "--out", str(out)])
+            rc = main(["collect", "--repo", str(root), "--release", "v0.2.0", "--framework", "eu-ai-act", "--pr-comment", "--out", str(out)])
             self.assertEqual(rc, 0)
             self.assertTrue((out / "evidence.json").is_file())
             self.assertTrue((out / "evidence.md").is_file())
             self.assertTrue((out / "evidence.html").is_file())
+            self.assertTrue((out / "pr-comment.md").is_file())
+            self.assertIn("eu-ai-act", (out / "pr-comment.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

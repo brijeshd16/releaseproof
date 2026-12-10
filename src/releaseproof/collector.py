@@ -81,6 +81,28 @@ def _load_optional_json(path: Path | None) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+FRAMEWORK_CONTROLS: dict[str, list[str]] = {
+    "general": [
+        "Git commit and change range recorded",
+        "Tracked dependency and config hashes recorded",
+        "Automated check reports attached",
+        "Release sign-off recorded",
+    ],
+    "eu-ai-act": [
+        "Annex IV technical documentation: commit, prompts, and config hashes",
+        "Risk management & accuracy check (figcheck / evals attached)",
+        "Third-party component & CVE review (pkgqual attached)",
+        "Human oversight sign-off recorded",
+    ],
+    "gxp": [
+        "21 CFR Part 11 / Annex 11 change control: commit and diff range",
+        "Dependency qualification record (pkgqual) attached",
+        "Automated verification / grounding evidence attached",
+        "QA / System Owner sign-off recorded",
+    ],
+}
+
+
 def build_pack(
     repo: Path,
     *,
@@ -90,6 +112,7 @@ def build_pack(
     figcheck_report: Path | None = None,
     pkgqual_report: Path | None = None,
     approver: str | None = None,
+    framework: str = "general",
 ) -> dict[str, Any]:
     """Build a canonical release evidence pack dictionary."""
     repo = repo.resolve()
@@ -126,6 +149,8 @@ def build_pack(
         "git": git_info,
         "artifacts": artifacts,
         "checks": checks,
+        "framework": framework,
+        "controls": FRAMEWORK_CONTROLS.get(framework, FRAMEWORK_CONTROLS["general"]),
         "signoff": {
             "approver": approver or "Pending QA / Risk sign-off",
             "status": "approved" if approver else "pending",
