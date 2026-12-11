@@ -23,6 +23,12 @@ class TestReleaseProof(unittest.TestCase):
             self.assertTrue(pack["checks"]["figcheck"]["ok"])
             self.assertEqual(len(pack["pack_sha256"]), 64)
 
+            prev = root / "prev.json"
+            prev.write_text(json.dumps({"artifacts": [{"path": "pyproject.toml", "sha256": "0" * 64}]}), encoding="utf-8")
+            pack2 = build_pack(root, release_name="v1.0.1", previous_pack=prev, model_id="claude-sonnet", owner="ml-team")
+            self.assertEqual(pack2["artifact_diff"]["modified"], ["pyproject.toml"])
+            self.assertEqual(pack2["system"]["model_id"], "claude-sonnet")
+
             md = render_markdown(pack)
             self.assertIn("Release Evidence Pack: v1.0.0", md)
             self.assertIn("figcheck:** PASS", md)

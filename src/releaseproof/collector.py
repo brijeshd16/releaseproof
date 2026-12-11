@@ -103,6 +103,19 @@ FRAMEWORK_CONTROLS: dict[str, list[str]] = {
 }
 
 
+def _diff_artifacts(current: list[dict[str, Any]], previous_path: Path | None) -> dict[str, list[str]] | None:
+    if previous_path is None or not previous_path.is_file():
+        return None
+    old_data = json.loads(previous_path.read_text(encoding="utf-8"))
+    old_map = {a["path"]: a["sha256"] for a in old_data.get("artifacts", [])}
+    cur_map = {a["path"]: a["sha256"] for a in current}
+    return {
+        "added": [p for p in cur_map if p not in old_map],
+        "modified": [p for p in cur_map if p in old_map and cur_map[p] != old_map[p]],
+        "removed": [p for p in old_map if p not in cur_map],
+    }
+
+
 def build_pack(
     repo: Path,
     *,
@@ -113,6 +126,10 @@ def build_pack(
     pkgqual_report: Path | None = None,
     approver: str | None = None,
     framework: str = "general",
+    previous_pack: Path | None = None,
+    model_id: str | None = None,
+    owner: str | None = None,
+    intended_use: str | None = None,
 ) -> dict[str, Any]:
     """Build a canonical release evidence pack dictionary."""
     repo = repo.resolve()
@@ -151,6 +168,12 @@ def build_pack(
         "checks": checks,
         "framework": framework,
         "controls": FRAMEWORK_CONTROLS.get(framework, FRAMEWORK_CONTROLS["general"]),
+        "system": {
+            "model_id": model_id,
+            "owner": owner,
+            "intended_use": intended_use,
+        },
+        "artifact_diff": _diff_artifacts(artifacts, previous_pack),
         "signoff": {
             "approver": approver or "Pending QA / Risk sign-off",
             "status": "approved" if approver else "pending",

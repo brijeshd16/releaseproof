@@ -28,6 +28,10 @@ def main(argv: list[str] | None = None) -> int:
     collect.add_argument("--pkgqual", type=Path, help="Optional path to pkgqual JSON output")
     collect.add_argument("--approver", help="Approver name/email if pre-approved")
     collect.add_argument("--framework", choices=list(FRAMEWORK_CONTROLS), default="general", help="Compliance control template")
+    collect.add_argument("--previous", type=Path, help="Previous evidence.json to diff artifact changes against")
+    collect.add_argument("--model-id", help="Model identifier for Annex IV / system metadata")
+    collect.add_argument("--owner", help="System owner name or team")
+    collect.add_argument("--intended-use", help="Short intended-use statement")
     collect.add_argument("--pr-comment", action="store_true", help="Also write pr-comment.md for GitHub PR gates")
     collect.add_argument("--upload-url", help="Optional releaseproof-cloud base URL to upload the pack for QA sign-off")
     collect.add_argument("--api-key", help="Bearer token for --upload-url (defaults to RELEASEPROOF_API_KEY env var)")
@@ -44,6 +48,10 @@ def main(argv: list[str] | None = None) -> int:
             pkgqual_report=args.pkgqual,
             approver=args.approver,
             framework=args.framework,
+            previous_pack=args.previous,
+            model_id=args.model_id,
+            owner=args.owner,
+            intended_use=args.intended_use,
         )
         out: Path = args.out
         out.mkdir(parents=True, exist_ok=True)
