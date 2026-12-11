@@ -15,7 +15,7 @@ Outputs `evidence.json`, `evidence.md`, and a self-contained `evidence.html` rea
 ## Install
 
 ```bash
-pip install -e .
+pip install releaseproof
 ```
 
 Python 3.10 or newer.
@@ -40,7 +40,7 @@ releaseproof collect \
 ## GitHub Action
 
 ```yaml
-- uses: brijeshd16/releaseproof@main
+- uses: brijeshd16/releaseproof@v0.1.0
   with:
     release: ${{ github.ref_name }}
     figcheck-report: figcheck-report.json
