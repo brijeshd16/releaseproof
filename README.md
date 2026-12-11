@@ -2,7 +2,7 @@
 
 Generate signable compliance and audit evidence packs for AI and data releases.
 
-**[See an example EU AI Act evidence pack](docs/example/evidence.html)** (`evidence.json`, `evidence.md`, `evidence.html`, `pr-comment.md`).
+**[See a live EU AI Act evidence pack](https://brijeshd16.github.io/releaseproof/example/evidence.html)** (`evidence.json`, `evidence.md`, `evidence.html`, `pr-comment.md`).
 
 Zero dependencies. Runs in CI/CD (CLI or GitHub Action) and bundles:
 - Git commit, tag, author, and changelog range
