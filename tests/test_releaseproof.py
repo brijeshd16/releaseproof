@@ -43,6 +43,39 @@ class TestReleaseProof(unittest.TestCase):
             self.assertTrue((out / "pr-comment.md").is_file())
             self.assertIn("eu-ai-act", (out / "pr-comment.md").read_text(encoding="utf-8"))
 
+    def test_cli_upload_url_attaches_sign_url(self):
+        import io
+        from unittest.mock import patch
+
+        class FakeResp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "pyproject.toml").write_text("[project]\nname='demo'\n", encoding="utf-8")
+            out = root / "out"
+            with patch("urllib.request.urlopen", return_value=FakeResp(b'{"sign_url":"https://cloud.example/sign/abc"}')):
+                rc = main([
+                    "collect",
+                    "--repo",
+                    str(root),
+                    "--release",
+                    "v0.3.0",
+                    "--upload-url",
+                    "https://cloud.example",
+                    "--api-key",
+                    "tok",
+                    "--pr-comment",
+                    "--out",
+                    str(out),
+                ])
+            self.assertEqual(rc, 0)
+            self.assertIn("https://cloud.example/sign/abc", (out / "pr-comment.md").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

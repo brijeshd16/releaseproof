@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import urllib.request
 from pathlib import Path
 
 from releaseproof.collector import FRAMEWORK_CONTROLS, build_pack
@@ -27,6 +29,8 @@ def main(argv: list[str] | None = None) -> int:
     collect.add_argument("--approver", help="Approver name/email if pre-approved")
     collect.add_argument("--framework", choices=list(FRAMEWORK_CONTROLS), default="general", help="Compliance control template")
     collect.add_argument("--pr-comment", action="store_true", help="Also write pr-comment.md for GitHub PR gates")
+    collect.add_argument("--upload-url", help="Optional releaseproof-cloud base URL to upload the pack for QA sign-off")
+    collect.add_argument("--api-key", help="Bearer token for --upload-url (defaults to RELEASEPROOF_API_KEY env var)")
     collect.add_argument("--out", type=Path, default=Path("release-pack"), help="Output directory (default: release-pack)")
 
     args = parser.parse_args(argv)
@@ -43,6 +47,22 @@ def main(argv: list[str] | None = None) -> int:
         )
         out: Path = args.out
         out.mkdir(parents=True, exist_ok=True)
+        if args.upload_url:
+            token = args.api_key or os.environ.get("RELEASEPROOF_API_KEY", "")
+            req = urllib.request.Request(
+                f"{args.upload_url.rstrip('/')}/api/packs",
+                data=json.dumps(pack).encode("utf-8"),
+                headers={
+                    "content-type": "application/json",
+                    **({"authorization": f"Bearer {token}"} if token else {}),
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                uploaded = json.loads(resp.read().decode("utf-8"))
+            if "sign_url" in uploaded:
+                pack["signoff"]["sign_url"] = uploaded["sign_url"]
+                print(f"Sign-off URL: {uploaded['sign_url']}")
         (out / "evidence.json").write_text(json.dumps(pack, indent=2), encoding="utf-8")
         (out / "evidence.md").write_text(render_markdown(pack), encoding="utf-8")
         (out / "evidence.html").write_text(render_html(pack), encoding="utf-8")
