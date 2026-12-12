@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     collect.add_argument("--artifact", action="append", dest="artifacts", help="Glob pattern for artifacts to hash (repeatable)")
     collect.add_argument("--figcheck", type=Path, help="Optional path to figcheck --json output")
     collect.add_argument("--pkgqual", type=Path, help="Optional path to pkgqual JSON output")
+    collect.add_argument("--sbom", type=Path, help="Optional path to CycloneDX SBOM JSON (.cdx.json)")
     collect.add_argument("--approver", help="Approver name/email if pre-approved")
     collect.add_argument("--framework", choices=list(FRAMEWORK_CONTROLS), default="general", help="Compliance control template")
     collect.add_argument("--previous", type=Path, help="Previous evidence.json to diff artifact changes against")
@@ -46,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
             artifact_globs=args.artifacts,
             figcheck_report=args.figcheck,
             pkgqual_report=args.pkgqual,
+            sbom_path=args.sbom,
             approver=args.approver,
             framework=args.framework,
             previous_pack=args.previous,

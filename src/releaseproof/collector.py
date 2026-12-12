@@ -124,6 +124,7 @@ def build_pack(
     artifact_globs: list[str] | None = None,
     figcheck_report: Path | None = None,
     pkgqual_report: Path | None = None,
+    sbom_path: Path | None = None,
     approver: str | None = None,
     framework: str = "general",
     previous_pack: Path | None = None,
@@ -157,6 +158,14 @@ def build_pack(
         }
     if pkg_data is not None:
         checks["pkgqual"] = pkg_data
+    sbom_data = _load_optional_json(sbom_path)
+    if isinstance(sbom_data, dict):
+        checks["sbom"] = {
+            "format": sbom_data.get("bomFormat", "CycloneDX"),
+            "spec_version": sbom_data.get("specVersion"),
+            "component_count": len(sbom_data.get("components", [])),
+            "sha256": _sha256_file(sbom_path),
+        }
 
     pack: dict[str, Any] = {
         "schema_version": "0.1.0",
